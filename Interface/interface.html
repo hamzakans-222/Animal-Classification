@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8f4">
+    <title>Fauna — Classificateur d'animaux</title>
+    <link rel="stylesheet" href="/interface.css">
+    <script src="/interface.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Fauna, accueil">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M25.8 5.8C17 5.7 9.3 8 7.2 14.3c-1.5 4.5 1.4 8.1 5.5 8.1 7.5 0 12.8-7.5 13.1-16.6Z" fill="currentColor"/>
+              <path d="M7 27c3.1-6.4 7.7-10.5 14.5-14" stroke="#f6f8f4" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>fauna<span class="brand-dot">.</span></span>
+        </a>
+        <div class="model-chip"><span class="status-dot"></span> Modèle prêt <span class="chip-divider">·</span> 13 espèces</div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <p class="eyebrow">RECONNAISSANCE D'IMAGES</p>
+          <h1>Qui se cache<br class="mobile-break"> sur cette photo&nbsp;?</h1>
+          <p class="intro-copy">Déposez une image et laissez le modèle identifier l'animal.</p>
+        </section>
+
+        <section class="workspace" aria-label="Classification d'une image">
+          <article class="card upload-card">
+            <div class="card-heading">
+              <div>
+                <p class="step-label">ÉTAPE 01</p>
+                <h2>Votre image</h2>
+              </div>
+              <span class="heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="9.5" r="1.6" fill="currentColor"/><path d="m5 17 4.7-4.5a1.8 1.8 0 0 1 2.5.1l1.2 1.2 1.2-1.1a1.8 1.8 0 0 1 2.5.1l2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+
+            <input id="imageInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" aria-label="Choisir une image">
+            <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Déposer une image ou cliquer pour parcourir les fichiers">
+              <div class="upload-symbol" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none"><path d="M20 26V9m0 0-6.5 6.5M20 9l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 24v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+              <h3>Glissez votre image ici</h3>
+              <p>ou <button id="browseButton" class="text-button" type="button">parcourez vos fichiers</button></p>
+              <span class="file-note">JPG, PNG, WEBP ou BMP · 12 Mo maximum</span>
+            </div>
+
+            <div id="previewPanel" class="preview-panel" hidden>
+              <div class="preview-frame"><img id="imagePreview" alt="Aperçu de l'image choisie"></div>
+              <div class="file-details">
+                <span class="file-badge" aria-hidden="true">IMG</span>
+                <div class="file-copy"><strong id="fileName"></strong><span id="fileSize"></span></div>
+                <button id="removeButton" class="remove-button" type="button" aria-label="Retirer l'image">×</button>
+              </div>
+            </div>
+
+            <button id="classifyButton" class="primary-button" type="button" disabled>
+              <span>Classifier l'image</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="privacy-note"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 7V4.8a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> L'image est traitée localement et n'est pas conservée.</p>
+          </article>
+
+          <article id="resultCard" class="card result-card" aria-live="polite" aria-busy="false">
+            <div class="card-heading">
+              <div>
+                <p class="step-label">ÉTAPE 02</p>
+                <h2>Résultat</h2>
+              </div>
+              <span id="resultIcon" class="heading-icon result-heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 14.6 9l6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6-.8L12 3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+
+            <div id="emptyState" class="empty-state">
+              <div class="empty-illustration" aria-hidden="true">
+                <svg viewBox="0 0 132 112" fill="none"><rect x="17" y="14" width="98" height="81" rx="14" fill="#F0F3EC"/><circle cx="49" cy="42" r="8" fill="#D5DEC9"/><path d="m27 81 25-25a7 7 0 0 1 10 0l10 10 7-7a7 7 0 0 1 10 0l16 16H27Z" fill="#D5DEC9"/><circle cx="101" cy="25" r="12" fill="#DCE9C9"/><path d="m101 18 2 5 5 .5-3.8 3.3 1.2 5.2-4.4-2.7-4.4 2.7 1.2-5.2-3.8-3.3 5-.5 2-5Z" fill="#6E8953"/><path d="M27 97h78" stroke="#E4E9E0" stroke-width="3" stroke-linecap="round"/></svg>
+              </div>
+              <h3>Le résultat apparaîtra ici</h3>
+              <p>Ajoutez une photo pour découvrir<br>l'espèce détectée.</p>
+            </div>
+
+            <div id="loadingState" class="loading-state" hidden>
+              <div class="loader" aria-hidden="true"></div>
+              <h3>Analyse en cours…</h3>
+              <p>Le modèle observe votre image.</p>
+            </div>
+
+            <div id="predictionState" class="prediction-state" hidden>
+              <p class="prediction-caption">ANIMAL IDENTIFIÉ</p>
+              <div class="prediction-name-row"><h3 id="predictionName"></h3><span id="predictionScore" class="score-pill"></span></div>
+              <div class="score-track"><span id="scoreBar"></span></div>
+              <p class="score-label">Confiance estimée</p>
+              <div id="alternativesBlock" class="alternatives-block" hidden>
+                <div class="alternatives-heading"><span>Autres possibilités</span><span>Score</span></div>
+                <div id="alternativesList"></div>
+              </div>
+            </div>
+
+            <div id="errorMessage" class="error-message" role="alert" hidden></div>
+            <div class="model-footer"><span class="tiny-leaf" aria-hidden="true">✳</span> Classification par ResNet18</div>
+          </article>
+        </section>
+      </main>
+
+      <footer class="page-footer"><span>FAIT POUR EXPLORER LE MONDE ANIMAL</span><span>FAUNA <span class="footer-dot">●</span> 2026</span></footer>
+    </div>
+  </body>
+</html>
